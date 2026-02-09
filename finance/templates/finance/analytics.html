@@ -1,0 +1,109 @@
+
+{% extends "base.html" %}
+
+{% block title %}Аналитика{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📊 Аналитика финансов</h2>
+    <!-- Кнопка вызова формы сохранения -->
+    <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#saveReportModal">
+        ⭐ В избранное
+    </button>
+</div>
+
+<!-- Модальное окно сохранения -->
+<div class="modal fade" id="saveReportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{% url 'finance:save_report' %}" method="post">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">Сохранить этот отчёт</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label">Название отчёта:</label>
+                    <input type="text" name="name" class="form-control" placeholder="Например: Анализ за месяц" required>
+                    <!-- Скрытое поле с текущими параметрами URL -->
+                    <input type="hidden" name="params" value="?period={{ period }}">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Фильтр по периодам -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-auto">
+                <label for="period" class="form-label">Период:</label>
+                <select id="period" name="period" class="form-select" onchange="this.form.submit()">
+                    <option value="day" {% if period == 'day' %}selected{% endif %}>Сегодня</option>
+                    <option value="week" {% if period == 'week' %}selected{% endif %}>Неделя</option>
+                    <option value="month" {% if period == 'month' %}selected{% endif %}>Месяц</option>
+                    <option value="year" {% if period == 'year' %}selected{% endif %}>Год</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <span class="text-muted small">{{ start_date }} — {{ end_date }}</span>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center border-success shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-success small">Доходы</h5>
+                <p class="h3 mb-0">{{ total_income }} ₽</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center border-danger shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title text-danger small">Расходы</h5>
+                <p class="h3 mb-0">{{ total_expense }} ₽</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center {% if balance >= 0 %}border-primary{% else %}border-warning{% endif %} shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title {% if balance >= 0 %}text-primary{% else %}text-warning{% endif %} small">Баланс</h5>
+                <p class="h3 mb-0">{{ balance }} ₽</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Графики -->
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                {{ pie_chart|safe }}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body text-center">
+                {{ line_chart|safe }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-2">
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">← На главную</a>
+</div>
+{% endblock %}

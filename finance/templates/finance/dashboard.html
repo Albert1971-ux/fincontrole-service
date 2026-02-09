@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+
+{% block title %}Сводка — FinControl{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>FinControl — сводка</h1>
+
+        <!-- Секция аномалий -->
+        {% if anomalies %}
+        <div class="alert alert-warning border-danger shadow-sm">
+            <h4 class="alert-heading text-danger">⚠️ Обнаружены аномалии в расходах!</h4>
+            <ul class="mb-0">
+                {% for anomaly in anomalies %}
+                <li><strong>{{ anomaly.category.name }}</strong>: {{ anomaly.description }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card bg-white shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Сегодня</h5>
+                        <ul class="list-unstyled">
+                            <li class="text-success">Доходы: {{ today_income }} ₽</li>
+                            <li class="text-danger">Расходы: {{ today_expense }} ₽</li>
+                            <li class="fw-bold">Баланс: {{ today_balance }} ₽</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card bg-white shadow-sm mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">За 7 дней</h5>
+                        <ul class="list-unstyled">
+                            <li class="text-success">Доходы: {{ week_income }} ₽</li>
+                            <li class="text-danger">Расходы: {{ week_expense }} ₽</li>
+                            <li class="fw-bold">Баланс: {{ week_balance }} ₽</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h3>По категориям за 7 дней</h3>
+        <div class="table-responsive">
+            <table class="table table-bordered bg-white">
+                <thead class="table-light">
+                    <tr>
+                        <th>Категория</th>
+                        <th>Сумма, ₽</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in totals_by_category %}
+                    <tr>
+                        <td>{{ row.category__name }}</td>
+                        <td>{{ row.total_amount }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2">Операций за период не найдено.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Правая колонка: Советы -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-info">
+            <div class="card-header bg-info text-white">
+                💡 Персональные советы
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for advice in advices %}
+                <li class="list-group-item small">{{ advice.text }}</li>
+                {% empty %}
+                <li class="list-group-item text-muted">Пока советов нет. Добавьте больше операций!</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="d-grid gap-2 mt-4">
+            <a href="{% url 'finance:transaction_create' %}" class="btn btn-success">➕ Добавить операцию</a>
+            <a href="{% url 'analytics' %}" class="btn btn-primary">📊 Полная аналитика</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

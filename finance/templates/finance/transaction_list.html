@@ -1,0 +1,76 @@
+
+   {% extends "base.html" %}
+
+{% block title %}Мои операции{% endblock %}
+
+{% block content %}
+<h2>Мои операции</h2>
+
+<!-- Форма фильтров -->
+<form method="get" style="background: #f9f9f9; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end;">
+        <div>
+            <label for="date_from">Дата с:</label><br>
+            <input type="date" id="date_from" name="date_from" value="{{ current_filters.date_from }}">
+        </div>
+        <div>
+            <label for="date_to">Дата по:</label><br>
+            <input type="date" id="date_to" name="date_to" value="{{ current_filters.date_to }}">
+        </div>
+        <div>
+            <label for="type">Тип:</label><br>
+            <select id="type" name="type">
+                <option value="">Все</option>
+                <option value="income" {% if current_filters.type == 'income' %}selected{% endif %}>Доход</option>
+                <option value="expense" {% if current_filters.type == 'expense' %}selected{% endif %}>Расход</option>
+            </select>
+        </div>
+        <div>
+            <label for="category">Категория:</label><br>
+            <select id="category" name="category">
+                <option value="">Все</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if current_filters.category == cat.id|stringformat:"s" %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <button type="submit" style="padding: 8px 16px;">Применить</button>
+            <a href="{% url 'finance:transaction_list' %}" style="padding: 8px 16px; text-decoration: none; background: #ddd; border-radius: 3px; display: inline-block;">Сбросить</a>
+        </div>
+    </div>
+</form>
+
+<!-- Таблица операций -->
+<table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Тип</th>
+            <th>Категория</th>
+            <th>Сумма, ₽</th>
+            <th>Описание</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for t in transactions %}
+        <tr>
+            <td>{{ t.date }}</td>
+            <td>{{ t.get_type_display }}</td>
+            <td>{{ t.category.name }}</td>
+            <td>{{ t.amount }}</td>
+            <td>{{ t.description|default:"—" }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="5" style="text-align: center; color: #999;">Нет операций</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<p style="margin-top: 20px;">
+    <a href="{% url 'dashboard' %}">← Вернуться на главную</a> |
+    <a href="{% url 'finance:category_report' %}">Отчёт по категориям</a>
+</p>
+{% endblock %}

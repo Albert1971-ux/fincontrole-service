@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+
+{% block title %}Настройки — FinControl{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Левая колонка: Профиль -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-primary">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">⚙️ Профиль и Лимиты</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <hr>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">💾 Сохранить изменения</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-muted small">
+                <strong>Telegram ID:</strong> нужен для связи с ботом. <br>
+                <strong>Бюджет:</strong> бот предупредит при превышении.
+            </div>
+        </div>
+    </div>
+
+    <!-- Правая колонка: Избранные отчеты -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">⭐ Избранные отчёты</h4>
+            </div>
+            <div class="card-body">
+                {% if saved_reports %}
+                    <div class="list-group">
+                    {% for report in saved_reports %}
+                        <div class="d-flex justify-content-between align-items-center list-group-item list-group-item-action">
+                            <a href="{% url 'analytics' %}{{ report.url_params }}" class="text-decoration-none text-dark flex-grow-1">
+                                📈 {{ report.name }}
+                                <span class="text-muted small d-block">Период: {{ report.url_params }}</span>
+                            </a>
+                            <a href="{% url 'finance:delete_report' report.pk %}" class="btn btn-sm btn-outline-danger ms-2" onclick="return confirm('Удалить из избранного?')">🗑️</a>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted py-4">У вас пока нет сохранённых отчётов.</p>
+                {% endif %}
+            </div>
+            <div class="card-footer text-muted small">
+                Настройте фильтры на странице <a href="{% url 'analytics' %}">Аналитики</a> и нажмите «В избранное».
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-2 text-center">
+    <a href="{% url 'dashboard' %}" class="btn btn-secondary">← На главную</a>
+</div>
+{% endblock %}
